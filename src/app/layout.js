@@ -9,6 +9,9 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata = {
   title: "Watch Together",
   description: "Simple website to play videos with friends",
+  verification: {
+    google: "0_rn9mlRZM-nckgsNoECQd8pL56MsFlebFlJ8QJ2woo",
+  },
 };
 
 export default function RootLayout({ children }) {
