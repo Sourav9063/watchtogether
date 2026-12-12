@@ -58,10 +58,11 @@ const SingleM3u8Form = ({ setCurrentChannel }) => {
     </form>
   );
 };
-const LiveClientComponent = ({ serverInitialChannels }) => {
+const LiveClientComponent = () => {
   const DEFAULT_M3U_URL = process.env.NEXT_PUBLIC_DEFAULT_M3U_URL;
 
-  const [channels, setChannels] = useState(serverInitialChannels || []);
+  const [channels, setChannels] = useState([]);
+  const [sharedChannelUrl, setSharedChannelUrl] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [m3uUrl, setM3uUrl] = useState("");
@@ -83,14 +84,19 @@ const LiveClientComponent = ({ serverInitialChannels }) => {
     });
     setHistory(channelHistory);
     const channelUrl = searchParams.get("url");
-    const channelName = searchParams.get("name");
-    if (channelUrl && channelName) {
-      setCurrentChannel({
-        url: decodeURIComponent(channelUrl),
-        name: decodeURIComponent(channelName),
-      });
+    if (channelUrl) {
+      setSharedChannelUrl(decodeURIComponent(channelUrl));
     }
   }, []);
+
+  // A shared ?url= link only plays when it points at a channel from the
+  // loaded playlist, so the page can't be used to play arbitrary streams.
+  useEffect(() => {
+    if (!sharedChannelUrl || channels.length === 0) return;
+    const match = channels.find((c) => c.url === sharedChannelUrl);
+    if (match) setCurrentChannel(match);
+    setSharedChannelUrl(null);
+  }, [channels, sharedChannelUrl]);
 
   const handleClearHistory = useCallback(() => {
     removeLocalStorage({ key: Constants.LocalStorageKey.CHANNEL_HISTORY });
